@@ -1,0 +1,12 @@
+Zabra
+Copyright 2026 KarmanPrime
+
+This product includes software developed by the Zabra project
+(https://github.com/KarmanPrime/Zabra).
+
+This product bundles HandBrakeCLI (https://handbrake.fr) 1.11.2, licensed
+under the GNU General Public License Version 2. It is renamed to
+ZabraEncoder.exe; on 2026-11-30 only its Windows version-resource text was
+changed (file name, description, product name). No program code was changed
+and no copyright notice was removed. See THIRD-PARTY-NOTICES.md and
+SOURCE-OFFER.md.

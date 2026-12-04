@@ -1,0 +1,28 @@
+# Build outputs
+build/
+dist/
+dist_product/
+build_product/
+build-tools/
+_build/
+__pycache__/
+*.pyc
+*.exe
+# Third-party binaries
+tools/
+# Runtime data written by the app
+logs/
+backups/
+summaries/
+test_sandbox/
+Output/
+queue.json
+window_state.json
+state.json
+events.jsonl
+paused.flag
+*.part
+*.encoding.mkv
+push-to-github.bat
+# Personal runtime config (start from config.default.json)
+config.json
