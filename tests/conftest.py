@@ -31,7 +31,8 @@ _original_apply_theme = _gui.apply_theme
 _theme_applied = False
 _original_font = None
 
-DEFAULT_METRICS_MODULES = {"test_header_logo", "test_window_geometry"}
+DEFAULT_METRICS_MODULES = {"test_header_logo", "test_window_geometry",
+                           "test_all_time_saved"}
 
 
 def _apply_theme_once(app):

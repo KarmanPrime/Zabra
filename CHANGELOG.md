@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Added: All-time saved counter in the header, persisted in savings.json (backfilled from events.jsonl on first run).
+
 ## [0.4.0] - 2026-12-04
 
 ### Added
