@@ -20,7 +20,7 @@ a = Analysis(
         ('icon.ico', '.'),
         ('assets', 'assets'),
     ],
-    hiddenimports=['hb_backend', 'platform_ops', 'wizard'],
+    hiddenimports=['hb_backend', 'platform_ops', 'wizard', 'savings'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

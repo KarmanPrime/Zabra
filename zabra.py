@@ -89,6 +89,8 @@ autostart_target = platform_ops.autostart_target
 autostart_status = platform_ops.autostart_status
 autostart_installed = platform_ops.autostart_installed
 
+import savings
+
 VIDEO_EXTS = {".mkv", ".mp4", ".avi", ".mov", ".m4v", ".ts", ".wmv", ".flv",
               ".webm", ".mpg", ".mpeg", ".m2ts"}
 
@@ -215,6 +217,7 @@ class Paths:
         self.log_dir = pick("log_dir", "logs")
         self.queue_path = pick("queue_path", "queue.json")
         self.events_path = pick("events_path", "events.jsonl")
+        self.savings_path = pick("savings_path", "savings.json")
         self.paused_flag = pick("paused_flag", "paused.flag")
         self.handbrake_log_dir = self.log_dir / "handbrake"
 
@@ -892,6 +895,9 @@ class Pipeline:
     def row(self, key, **fields):
         self.emit("row", key, fields)
 
+    def emit_saved_total(self, total):
+        self.emit("saved_total", total)
+
     def save_state(self):
         with self.state_lock:
             save_json(self.paths.state_path, self.state)
@@ -1154,8 +1160,12 @@ class Pipeline:
                 removed = recycle_quiet(src, self.paths, note="encode won")
 
             if removed:
+                total = savings.add_saved(self.paths.savings_path,
+                                          self.paths.events_path,
+                                          orig_size, enc_size)
                 event(self.paths, "KEPT_ENCODE", source=src, destination=final,
                       size_src=orig_size, size_dst=enc_size)
+                self.emit_saved_total(total)
                 self.row(key, status="done: kept encode", saved=saved,
                          progress=100.0)
                 self.say(f"KEPT ENCODE {clean}: source {mb(orig_size):.2f} MB "

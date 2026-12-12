@@ -210,6 +210,7 @@ sent. Settings has an About / licences button with all bundled licence texts.
 - Source smaller → recycle the encode, move the source to
   `<output_dir>\<clean name>.<ext>` (clash → leave it, log).
 - Both sizes logged in MB as `KEPT ENCODE` / `KEPT SOURCE`.
+- The header shows an all-time saved total, persisted in `savings.json` (backfilled from `events.jsonl` on first run).
 
 ### Shutdown resilience and retries
 - Interrupted encodes stay queued (shutdown, logoff, crash, Pause Now).
