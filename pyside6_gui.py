@@ -41,6 +41,8 @@ from PySide6.QtWidgets import (
     QToolTip, QVBoxLayout, QWidget,
 )
 
+import savings
+
 COLS = ("name", "status", "progress", "orig", "enc", "saved")
 HEADERS = ("Name Year", "Status", "Progress", "Original", "Encode", "Saved")
 
@@ -467,6 +469,11 @@ QLabel#pillOff {{
     background: #1E2128;
     color: {INK_DIM};
     border: 1px solid #2A2E37;
+}}
+QLabel#savedCounter {{
+    background: transparent;
+    color: {INK};
+    font-size: 10pt;
 }}
 QFrame#card, QFrame#logcard, QFrame#statusbar {{
     background: #16181D;
@@ -2526,6 +2533,22 @@ class MainWindow(QMainWindow):
             Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         self.header_logo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.header_logo.hide()
+        self._saved_total_bytes = savings.load_total(paths.savings_path,
+                                                     paths.events_path)
+        self.saved_lbl = QLabel(central)
+        self.saved_lbl.setObjectName("savedCounter")
+        self.saved_lbl.setAccessibleName("All-time saved")
+        self.saved_lbl.setTextFormat(Qt.TextFormat.RichText)
+        self.saved_lbl.setAlignment(
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        self.saved_lbl.setAttribute(
+            Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self.saved_lbl.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.saved_lbl.setToolTip(
+            "Total space saved by Zabra encodes (original removed after a "
+            "smaller encode). Stored in savings.json next to your app data.")
+        self.saved_lbl.hide()
+        self.set_saved_total(self._saved_total_bytes)
         self._place_header_logo()
 
         self.table = QueueTable(self)
@@ -2759,6 +2782,8 @@ class MainWindow(QMainWindow):
                         self.progress_lbl.setText(f"{value}%")
                     except (TypeError, ValueError):
                         pass
+            elif kind == "saved_total":
+                self.set_saved_total(ev[1])
             elif kind == "toast":
                 self.show_toast(str(ev[1]), str(ev[2]))
         except Exception as e:
@@ -3065,6 +3090,19 @@ class MainWindow(QMainWindow):
         if not self.isMinimized() and not self._geometry_timer.isActive():
             self._geometry_timer.start()
 
+    def set_saved_total(self, total_bytes):
+        self._saved_total_bytes = total_bytes
+        saved = getattr(self, "saved_lbl", None)
+        if saved is None:
+            return
+        value = html.escape(savings.format_gb(total_bytes))
+        saved.setText(
+            f'<span style="color:{MUTED}; font-size:7pt; font-weight:600;">'
+            f'ALL-TIME SAVED</span>&nbsp;&nbsp;'
+            f'<span style="color:{ACCENT}; font-size:11pt; font-weight:600;">'
+            f'{value}</span>')
+        self._place_header_logo()
+
     def _place_header_logo(self):
         """Centre the decorative logo between the two header button groups."""
         logo = getattr(self, "header_logo", None)
@@ -3082,20 +3120,36 @@ class MainWindow(QMainWindow):
         elif gap >= 37 + 32:
             size = 37
         else:
-            logo.hide()
-            return
-        pix = self._header_logo_pixmaps.get(size)
-        if pix is None:
-            pix = logo_pixmap(self.api, size)
-            self._header_logo_pixmaps[size] = pix
-        logo.setPixmap(pix)
-        logo.setFixedSize(size, size)
+            size = 0
         r1 = self._header_row.geometry()
-        r2 = self._btns_row.geometry()
-        cy = (min(r1.top(), r2.top()) + max(r1.bottom(), r2.bottom())) // 2
-        cx = central.width() // 2
-        logo.setGeometry(cx - size // 2, cy - size // 2, size, size)
-        logo.show()
+        if size:
+            pix = self._header_logo_pixmaps.get(size)
+            if pix is None:
+                pix = logo_pixmap(self.api, size)
+                self._header_logo_pixmaps[size] = pix
+            logo.setPixmap(pix)
+            logo.setFixedSize(size, size)
+            r2 = self._btns_row.geometry()
+            cy = (min(r1.top(), r2.top()) + max(r1.bottom(), r2.bottom())) // 2
+            cx = central.width() // 2
+            logo.setGeometry(cx - size // 2, cy - size // 2, size, size)
+            logo.show()
+        else:
+            logo.hide()
+        saved = getattr(self, "saved_lbl", None)
+        if saved is None:
+            return
+        saved.adjustSize()
+        if size:
+            saved_left = logo.geometry().right() + 14
+        else:
+            saved_left = central.width() // 2 + 24
+        saved_top = (r1.top() + r1.bottom()) // 2 - saved.height() // 2
+        if saved.width() <= 0 or saved_left + saved.width() > central.width():
+            saved.hide()
+            return
+        saved.setGeometry(saved_left, saved_top, saved.width(), saved.height())
+        saved.show()
 
     def showEvent(self, event):
         super().showEvent(event)
