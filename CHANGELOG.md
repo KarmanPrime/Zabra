@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Added: All-time saved counter at the right end of the Activity bar, persisted in savings.json (backfilled from events.jsonl on first run).
+- Changed: the Active/Paused status pill moved from the top-left of the header to the right button row, left of Scan now.
 
 ## [0.4.0] - 2026-12-04
 
