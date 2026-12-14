@@ -1946,6 +1946,52 @@ class Runner:
             return True
         return False
 
+    def add_folder(self, folder) -> int:
+        if not folder:
+            self.emit("log", f"not a folder: {folder}")
+            return 0
+        root = Path(folder)
+        if not root.is_dir():
+            self.emit("log", f"not a folder: {root}")
+            return 0
+        if is_incomplete_path(root, self.cfg):
+            self.emit("log", f"refusing Incomplete path: {root}")
+            return 0
+
+        candidates = []
+        for dirpath, dirnames, filenames in os.walk(root, onerror=lambda _e: None):
+            dp = Path(dirpath)
+            dirnames[:] = sorted(
+                d for d in dirnames
+                if d.lower() != "incomplete"
+                and not is_incomplete_path(dp / d, self.cfg)
+            )
+            for fn in sorted(filenames):
+                p = dp / fn
+                if p.suffix.lower() not in VIDEO_EXTS:
+                    continue
+                if is_incomplete_path(p, self.cfg):
+                    continue
+                candidates.append(p)
+
+        added = 0
+        for p in candidates:
+            try:
+                if self.add_manual(p):
+                    added += 1
+            except Exception as e:
+                log.warning("add_folder failed for %s: %s", p, e)
+                self.emit("log", f"could not add {p.name}: {e}")
+
+        if not candidates:
+            self.emit("log", f"No video files found in {root}")
+        elif added == 0:
+            self.emit("log", f"No new video files in {root} ({len(candidates)} already queued or done)")
+        else:
+            noun = "file" if added == 1 else "files"
+            self.emit("log", f"Added {added} {noun} from {root}")
+        return added
+
     def retry_failed(self):
         n = 0
         with self.pipe.state_lock:

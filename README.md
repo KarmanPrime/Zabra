@@ -269,6 +269,7 @@ to the exe (or pre-existing state) keeps everything next to the config.
 | Stop/Start watching | Toggle scanning (encodes continue) |
 | Scan now | Immediate scan |
 | Add file... | Queue one local video |
+| Add folder... | Queue every video in a folder, including subfolders (Incomplete folders are skipped) |
 | Retry failed | Clear failed entries and rescan |
 | Open Output | Open the output folder |
 | Settings... | Edit settings, autostart, re-run setup wizard |
