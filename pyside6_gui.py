@@ -2500,6 +2500,7 @@ class MainWindow(QMainWindow):
         self.more_btn.setToolTip("Add file, retry failed, open the output folder")
         more = QMenu(self.more_btn)
         more.addAction("Add file...", self.add_file)
+        more.addAction("Add folder...", self.add_folder)
         more.addAction("Retry failed", self.retry_failed)
         more.addAction("Open Output", self.open_output)
         self.more_btn.setMenu(more)
@@ -2929,6 +2930,14 @@ class MainWindow(QMainWindow):
             "Video (*.mkv *.mp4 *.avi *.mov *.m4v *.ts *.wmv *.webm);;All (*.*)")
         if path:
             self.runner.add_manual(path)
+
+    def add_folder(self):
+        if not self.runner:
+            return
+        folder = QFileDialog.getExistingDirectory(
+            self, "Pick a folder of movies or episodes", "")
+        if folder:
+            self.runner.add_folder(folder)
 
     def retry_failed(self):
         if self.runner:
