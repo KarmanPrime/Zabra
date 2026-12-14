@@ -78,7 +78,7 @@ class WindowGeometryTests(unittest.TestCase):
 
     def test_save_restore_geometry(self):
         window = self._make_window()
-        target = QRect(10, 140, 780, 500)
+        target = QRect(3, 140, 848, 500)
         window.setGeometry(target)
         app.processEvents()
         window._save_window_state()
@@ -92,7 +92,7 @@ class WindowGeometryTests(unittest.TestCase):
 
     def test_maximized_flag_round_trips_with_normal_geometry(self):
         window = self._make_window()
-        normal = QRect(20, 140, 780, 400)
+        normal = QRect(20, 140, 798, 400)
         window.setGeometry(normal)
         app.processEvents()
         window.showMaximized()
@@ -112,7 +112,7 @@ class WindowGeometryTests(unittest.TestCase):
 
     def test_offscreen_rectangle_is_centred_on_primary(self):
         window = self._make_window()
-        window.setGeometry(QRect(5000, 5000, 780, 500))
+        window.setGeometry(QRect(5000, 5000, 1040, 500))
         app.processEvents()
         window._clamp_geometry()
         app.processEvents()
@@ -130,7 +130,7 @@ class WindowGeometryTests(unittest.TestCase):
 
     def test_debounced_save_after_move(self):
         window = self._make_window()
-        window.setGeometry(QRect(10, 220, 780, 500))
+        window.setGeometry(QRect(10, 220, 1040, 500))
         app.processEvents()
         deadline = time.time() + 2.0
         while time.time() < deadline and not self.state_file.exists():

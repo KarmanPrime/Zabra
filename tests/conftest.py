@@ -32,7 +32,7 @@ _theme_applied = False
 _original_font = None
 
 DEFAULT_METRICS_MODULES = {"test_header_logo", "test_window_geometry",
-                           "test_all_time_saved"}
+                           "test_all_time_saved", "test_status_pill_position"}
 
 
 def _apply_theme_once(app):
@@ -54,7 +54,8 @@ def default_metrics():
     themed_font = QFont(app.font()) if app is not None else QFont()
     if app is not None:
         app.setStyleSheet("")
-        app.setFont(QFont(_original_font))
+        app.setFont(QFont(_original_font) if _original_font is not None
+                    else QFont(app.font()))
     try:
         yield
     finally:

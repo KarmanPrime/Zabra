@@ -10,7 +10,7 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_SCALE_FACTOR", "2")  # exercise high-DPI logo path
 
-from PySide6.QtCore import QPoint  # noqa: E402
+from PySide6.QtCore import QPoint, QRect  # noqa: E402
 from PySide6.QtWidgets import QApplication, QLabel  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -93,12 +93,28 @@ class HeaderLogoTests(unittest.TestCase):
         self.assertTrue(badge.isVisible())
         self.assertIn(badge.text(), ("Active", "Paused"))
 
+        self._set_width(1024)
         central = self.window.centralWidget()
-        badge_pos = badge.mapTo(central, QPoint(0, 0))
-        btn_pos = self.window.pause_btn.mapTo(central, QPoint(0, 0))
+        badge_rect = QRect(badge.mapTo(central, QPoint(0, 0)), badge.size())
+        scan_rect = QRect(self.window.btn_scan_now.mapTo(central, QPoint(0, 0)),
+                          self.window.btn_scan_now.size())
+        more_rect = QRect(self.window.more_btn.mapTo(central, QPoint(0, 0)),
+                          self.window.more_btn.size())
+        logo_rect = QRect(self.window.header_logo.mapTo(central, QPoint(0, 0)),
+                          self.window.header_logo.size())
+        self.assertLess(badge_rect.right(), scan_rect.left(),
+                        f"badge {badge_rect} is not left of Scan now {scan_rect}")
+        badge_gap = scan_rect.left() - badge_rect.right()
+        scan_gap = more_rect.left() - scan_rect.right()
         self.assertLessEqual(
-            badge_pos.x(), btn_pos.x() + 5,
-            f"badge x={badge_pos.x()} is too far right of pause_btn x={btn_pos.x()}")
+            abs(badge_gap - scan_gap), 1,
+            f"badge-Scan gap {badge_gap} != Scan-More gap {scan_gap}")
+        self.assertLessEqual(
+            abs(badge_rect.center().y() - scan_rect.center().y()), 2,
+            f"badge centre y {badge_rect.center().y()} != "
+            f"Scan now centre y {scan_rect.center().y()}")
+        self.assertGreater(badge_rect.left(), logo_rect.right(),
+                           f"badge {badge_rect} is not right of logo {logo_rect}")
 
         self.assertEqual(self.window.windowTitle(), "Zabra")
 
