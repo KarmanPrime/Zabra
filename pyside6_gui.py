@@ -1111,6 +1111,7 @@ class ActivityHeader(QWidget):
         self._hover = False
         self._unread = 0
         self._preview = ""
+        self._right_reserved = 0
         self.setToolTip("Show activity")
 
     def set_state(self, open_, unread, preview):
@@ -1181,7 +1182,7 @@ class ActivityHeader(QWidget):
             preview_font.setPointSize(9)
             painter.setFont(preview_font)
             painter.setPen(QColor(MUTED))
-            avail = self.width() - x - 12
+            avail = self.width() - x - 12 - self._right_reserved
             if avail > 24:
                 elided = QFontMetrics(preview_font).elidedText(
                     self._preview, Qt.TextElideMode.ElideRight, avail)
@@ -2535,20 +2536,6 @@ class MainWindow(QMainWindow):
         self.header_logo.hide()
         self._saved_total_bytes = savings.load_total(paths.savings_path,
                                                      paths.events_path)
-        self.saved_lbl = QLabel(central)
-        self.saved_lbl.setObjectName("savedCounter")
-        self.saved_lbl.setAccessibleName("All-time saved")
-        self.saved_lbl.setTextFormat(Qt.TextFormat.RichText)
-        self.saved_lbl.setAlignment(
-            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        self.saved_lbl.setAttribute(
-            Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-        self.saved_lbl.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.saved_lbl.setToolTip(
-            "Total space saved by Zabra encodes (original removed after a "
-            "smaller encode). Stored in savings.json next to your app data.")
-        self.saved_lbl.hide()
-        self.set_saved_total(self._saved_total_bytes)
         self._place_header_logo()
 
         self.table = QueueTable(self)
@@ -2623,6 +2610,22 @@ class MainWindow(QMainWindow):
         log_lay.setContentsMargins(4, 3, 4, 0)
         log_lay.setSpacing(0)
         self.activity_header = ActivityHeader()
+        self.saved_lbl = QLabel(self.activity_header)
+        self.saved_lbl.setObjectName("savedCounter")
+        self.saved_lbl.setAccessibleName("All-time saved")
+        self.saved_lbl.setTextFormat(Qt.TextFormat.RichText)
+        self.saved_lbl.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.saved_lbl.setAttribute(
+            Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self.saved_lbl.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.saved_lbl.setToolTip(
+            "Total space saved by Zabra encodes (original removed after a "
+            "smaller encode). Stored in savings.json next to your app data.")
+        self.saved_lbl.hide()
+        self.activity_header.installEventFilter(self)
+        self.set_saved_total(self._saved_total_bytes)
+        self._place_saved_counter()
         self.activity_header.clicked.connect(self._toggle_activity)
         log_lay.addWidget(self.activity_header)
         self.log = QTextEdit()
@@ -3101,7 +3104,33 @@ class MainWindow(QMainWindow):
             f'ALL-TIME SAVED</span>&nbsp;&nbsp;'
             f'<span style="color:{ACCENT}; font-size:11pt; font-weight:600;">'
             f'{value}</span>')
-        self._place_header_logo()
+        self._place_saved_counter()
+
+    def _place_saved_counter(self):
+        saved = getattr(self, "saved_lbl", None)
+        header = getattr(self, "activity_header", None)
+        if saved is None or header is None:
+            return
+        saved.adjustSize()
+        if saved.text():
+            header._right_reserved = saved.width() + 16
+        else:
+            header._right_reserved = 0
+        x = header.width() - 12 - saved.width()
+        if x < 0:
+            x = 0
+        y = (header.height() - saved.height()) // 2
+        if y < 0:
+            y = 0
+        saved.setGeometry(x, y, saved.width(), saved.height())
+        saved.show()
+        header.update()
+
+    def eventFilter(self, obj, event):
+        if (obj is getattr(self, "activity_header", None)
+                and event.type() == QEvent.Type.Resize):
+            self._place_saved_counter()
+        return super().eventFilter(obj, event)
 
     def _place_header_logo(self):
         """Centre the decorative logo between the two header button groups."""
@@ -3120,36 +3149,20 @@ class MainWindow(QMainWindow):
         elif gap >= 37 + 32:
             size = 37
         else:
-            size = 0
-        r1 = self._header_row.geometry()
-        if size:
-            pix = self._header_logo_pixmaps.get(size)
-            if pix is None:
-                pix = logo_pixmap(self.api, size)
-                self._header_logo_pixmaps[size] = pix
-            logo.setPixmap(pix)
-            logo.setFixedSize(size, size)
-            r2 = self._btns_row.geometry()
-            cy = (min(r1.top(), r2.top()) + max(r1.bottom(), r2.bottom())) // 2
-            cx = central.width() // 2
-            logo.setGeometry(cx - size // 2, cy - size // 2, size, size)
-            logo.show()
-        else:
             logo.hide()
-        saved = getattr(self, "saved_lbl", None)
-        if saved is None:
             return
-        saved.adjustSize()
-        if size:
-            saved_left = logo.geometry().right() + 14
-        else:
-            saved_left = central.width() // 2 + 24
-        saved_top = (r1.top() + r1.bottom()) // 2 - saved.height() // 2
-        if saved.width() <= 0 or saved_left + saved.width() > central.width():
-            saved.hide()
-            return
-        saved.setGeometry(saved_left, saved_top, saved.width(), saved.height())
-        saved.show()
+        pix = self._header_logo_pixmaps.get(size)
+        if pix is None:
+            pix = logo_pixmap(self.api, size)
+            self._header_logo_pixmaps[size] = pix
+        logo.setPixmap(pix)
+        logo.setFixedSize(size, size)
+        r1 = self._header_row.geometry()
+        r2 = self._btns_row.geometry()
+        cy = (min(r1.top(), r2.top()) + max(r1.bottom(), r2.bottom())) // 2
+        cx = central.width() // 2
+        logo.setGeometry(cx - size // 2, cy - size // 2, size, size)
+        logo.show()
 
     def showEvent(self, event):
         super().showEvent(event)
