@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Added: More > Add folder... queues every supported video file in a chosen folder and its subfolders (Incomplete folders skipped, already queued or done files ignored), with a summary in the Activity log.
 - Added: All-time saved counter at the right end of the Activity bar, persisted in savings.json (backfilled from events.jsonl on first run).
 - Changed: the Active/Paused status pill moved from the top-left of the header to the right button row, left of Scan now.
 
