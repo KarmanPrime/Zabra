@@ -2459,7 +2459,10 @@ class MainWindow(QMainWindow):
         header.setSpacing(12)
         self.state_lbl = QLabel("Active")
         self.state_lbl.setObjectName("pillOk")
-        header.addWidget(self.state_lbl, 0, Qt.AlignmentFlag.AlignVCenter)
+        header_placeholder = QWidget()
+        header_placeholder.setFixedSize(
+            0, self.state_lbl.minimumSizeHint().height())
+        header.addWidget(header_placeholder)
         header.addStretch(1)
         root.addLayout(header)
 
@@ -2514,6 +2517,7 @@ class MainWindow(QMainWindow):
         btns.addSpacing(4)
         btns.addWidget(self.watch_btn)
         btns.addStretch(1)
+        btns.addWidget(self.state_lbl, 0, Qt.AlignmentFlag.AlignVCenter)
         btns.addWidget(self.btn_scan_now)
         btns.addWidget(self.more_btn)
         btns.addWidget(self.btn_settings_)
@@ -3141,7 +3145,8 @@ class MainWindow(QMainWindow):
         left_edge = max(w.geometry().right() for w in
                         (self.pause_btn, self.btn_pause_now, self.watch_btn))
         right_edge = min(w.geometry().left() for w in
-                         (self.btn_scan_now, self.more_btn, self.btn_settings_))
+                         (self.state_lbl, self.btn_scan_now, self.more_btn,
+                          self.btn_settings_))
         gap = right_edge - left_edge
         # 69 = round(60 * 1.15), 37 = round(32 * 1.15)
         if gap >= 69 + 32:
